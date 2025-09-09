@@ -1,72 +1,148 @@
-import React, { useState } from 'react'
+import { useRef } from 'react'
+import './App.css'
+import { useState } from 'react'
+import JSConfetti from 'js-confetti'
 
 function App() {
-  // State for the board and current player
-  const [board, setBoard] = useState(Array(9).fill(null));
-  const [isXNext, setIsXNext] = useState(true);
 
-  // Handle cell click
-  const handleClick = (index) => {
-    if (board[index]) return; // Ignore if already filled
-    const newBoard = board.slice();
-    newBoard[index] = isXNext ? 'X' : 'O';
-    setBoard(newBoard);
-    setIsXNext(!isXNext);
-  };
+  const jsConfetti = new JSConfetti()
+  const [player, setPlayer] = useState("O")
+  const [game, setGame] = useState(true)
+  const [count, setCount] = useState(0)
 
-  // Render a cell
-  const renderCell = (index) => (
-    <button
-      className="cell"
-      onClick={() => handleClick(index)}
-      style={{
-        width: '60px',
-        height: '60px',
-        fontSize: '2rem',
-        margin: '5px',
-        cursor: 'pointer'
-      }}
-    >
-      {board[index]}
-    </button>
-  );
 
-  function restart()
-  {
-    window.location ="/";
-    
+  const cell0 = useRef(null)
+  const cell1 = useRef(null)
+  const cell2 = useRef(null)
+  const cell3 = useRef(null)
+  const cell4 = useRef(null)
+  const cell5 = useRef(null)
+  const cell6 = useRef(null)
+  const cell7 = useRef(null)
+  const cell8 = useRef(null)
+
+  const result = useRef(null)
+
+  function restart() {
+    window.location = "/"  //This is the code to refresh the website
   }
+
+  function playerClick(rfc) {
+
+    if (game) {
+      if (player == "O") {
+        if (rfc.current.innerHTML == '') {
+          rfc.current.innerHTML = "O"
+          setCount(count + 1)
+          checkWinner()
+
+          setPlayer("X")
+
+        }
+        else {
+          alert("Double click is not allowed")
+        }
+
+      }
+      else {
+        if (rfc.current.innerHTML == '') {
+          rfc.current.innerHTML = "X"
+          setCount(count + 1)
+          checkWinner()
+
+          setPlayer("O")
+
+        }
+        else {
+          alert("Double click is not allowed")
+        }
+      }
+    }
+    else {
+      alert("Please restart the game")
+    }
+
+  }
+
+  function checkWinner() {
+    let c = []
+    for (let i = 0; i < 9; i++) {
+      let data = document.getElementsByClassName('cell')
+      c[i] = data[i].innerHTML
+    }
+
+    if (player == c[0] && player == c[1] && player == c[2]) {
+      result.current.innerHTML = player + " is the winner"
+      setGame(false)
+      jsConfetti.addConfetti()
+    }
+    else if (player == c[3] && player == c[4] && player == c[5]) {
+      result.current.innerHTML = player + " is the winner"
+      setGame(false)
+      jsConfetti.addConfetti()
+    }
+    else if (player == c[6] && player == c[7] && player == c[8]) {
+      result.current.innerHTML = player + " is the winner"
+      setGame(false)
+      jsConfetti.addConfetti()
+    }
+    else if (player == c[0] && player == c[3] && player == c[6]) {
+      result.current.innerHTML = player + " is the winner"
+      setGame(false)
+      jsConfetti.addConfetti()
+    }
+    else if (player == c[1] && player == c[4] && player == c[7]) {
+      result.current.innerHTML = player + " is the winner"
+      setGame(false)
+      jsConfetti.addConfetti()
+    }
+    else if (player == c[2] && player == c[5] && player == c[8]) {
+      result.current.innerHTML = player + " is the winner"
+      setGame(false)
+      jsConfetti.addConfetti()
+    }
+    else if (player == c[0] && player == c[4] && player == c[8]) {
+      result.current.innerHTML = player + " is the winner"
+      setGame(false)
+      jsConfetti.addConfetti()
+    }
+    else if (player == c[2] && player == c[4] && player == c[6]) {
+      result.current.innerHTML = player + " is the winner"
+      setGame(false)
+      jsConfetti.addConfetti()
+    }
+    else if (count == 8) {
+      result.current.innerHTML = "Game Drawn"
+      setGame(false)
+    }
+  }
+
+
 
   return (
     <>
       <div id="main">
-        <h1>Tic tac Toe</h1>
-      </div>
+        <h1>Tic Tac Toe</h1>
 
-      <div id="game" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 70px)', gap: '5px', justifyContent: 'center' }}>
-        {Array(9).fill(null).map((_, i) => renderCell(i))}
-      </div>
+        <div id="game">
+          <div ref={cell0} className="cell" onClick={() => playerClick(cell0)}></div>
+          <div ref={cell1} className="cell" onClick={() => playerClick(cell1)}></div>
+          <div ref={cell2} className="cell" onClick={() => playerClick(cell2)}></div>
+          <div ref={cell3} className="cell" onClick={() => playerClick(cell3)}></div>
+          <div ref={cell4} className="cell" onClick={() => playerClick(cell4)}></div>
+          <div ref={cell5} className="cell" onClick={() => playerClick(cell5)}></div>
+          <div ref={cell6} className="cell" onClick={() => playerClick(cell6)}></div>
+          <div ref={cell7} className="cell" onClick={() => playerClick(cell7)}></div>
+          <div ref={cell8} className="cell" onClick={() => playerClick(cell8)}></div>
+        </div>
 
-    <button
-        onClick={restart}
-        style={{
-          marginTop: '20px',
-          padding: '10px 30px',
-          fontSize: '1.2rem',
-          backgroundColor: '#1976d2',
-          color: '#fff',
-          border: 'none',
-          borderRadius: '8px',
-          cursor: 'pointer',
-          boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
-          marginLeft : '46%',
-        }}
-      >
-        Restart
-      </button>
+
+        <h2 ref={result}></h2>
+        <button onClick={restart}>Restart</button>
+      </div>
     </>
-  
   )
 }
 
-export default App
+export default App;
+
